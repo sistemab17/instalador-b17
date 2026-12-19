@@ -1,0 +1,27 @@
+name: Montar instaladores do Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        plano: [basico, pro, max, mf]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: node scripts/preparar.js ${{ matrix.plano }}
+      - run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ matrix.plano }}
+          path: dist/*.exe
+          retention-days: 30
