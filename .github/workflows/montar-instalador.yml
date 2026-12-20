@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -18,10 +21,29 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: node scripts/preparar.js ${{ matrix.plano }}
+      - run: node scripts/preparar.js ${{ matrix.plano }} 1.0.${{ github.run_number }}
       - run: npx electron-builder --win --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: instalador-${{ matrix.plano }}
           path: dist/*.exe
           retention-days: 30
+
+  publicar:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: exe
+          merge-multiple: true
+      - name: Copia com nome fixo (usada pelo link de reserva do GitHub)
+        run: |
+          for f in exe/*.exe; do n=$(basename "$f"); fixo=$(echo "$n" | sed -E 's/-[0-9]+\.[0-9]+\.[0-9]+\.exe$/.exe/'); cp "$f" "exe/$fixo"; done
+          ls -l exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: instalador-${{ github.run_number }}
+          name: Instaladores do Windows (montagem ${{ github.run_number }})
+          make_latest: true
+          files: exe/*.exe
