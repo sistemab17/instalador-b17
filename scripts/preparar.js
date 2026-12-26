@@ -1,9 +1,9 @@
-// Uso: node scripts/preparar.js <basico|pro|max|mf> [versao]   (ex.: node scripts/preparar.js pro 1.0.12)
+// Uso: node scripts/preparar.js <basico|pro|max|mf|demo> [versao]   (ex.: node scripts/preparar.js pro 1.0.12)
 // Ajusta nome, ícone e plano do instalador antes de montar o .exe.
 const fs = require('fs'), path = require('path');
-const NOMES = { basico: 'Básico', pro: 'Pro', max: 'Max', mf: 'Método MF' };
+const NOMES = { basico: 'Básico', pro: 'Pro', max: 'Max', mf: 'Método MF', demo: 'Demo' };
 const plano = (process.argv[2] || '').toLowerCase();
-if (!NOMES[plano]) { console.error('Plano inválido. Use: basico, pro, max ou mf'); process.exit(1); }
+if (!NOMES[plano]) { console.error('Plano inválido. Use: basico, pro, max, mf ou demo'); process.exit(1); }
 const versao = /^\d+\.\d+\.\d+$/.test(process.argv[3] || '') ? process.argv[3] : null;
 const raiz = path.join(__dirname, '..');
 const pkgFile = path.join(raiz, 'package.json');
