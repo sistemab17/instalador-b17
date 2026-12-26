@@ -7,7 +7,8 @@ const { criar: criarAtualizador } = require('./atualizador');
 
 const CFG = require('./plano.json');
 const SITE = 'https://sistemab17.com.br';
-const URL_INICIAL = SITE + '/' + CFG.plano;
+// A versão "demo" abre a demonstração pública (dados separados do sistema real); os planos abrem o PDV do plano.
+const URL_INICIAL = SITE + (CFG.plano === 'demo' ? '/demo.html' : '/' + CFG.plano);
 let janela = null;
 let atualizador = null;
 // Endereços que abrem DENTRO do programa: o do sistema e, na manutenção, o da hospedagem reserva para onde o site manda o cliente.
